@@ -16,7 +16,7 @@
 
 ### 在线访问（推荐）
 
-如果你已开启本仓库的 GitHub Pages，直接访问对应的在线链接即可在电脑或手机浏览器中使用。
+https://atribert.github.io/pku-26-27-2-grad-course-selector/
 
 ### 本地离线使用
 
