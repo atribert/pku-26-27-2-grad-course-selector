@@ -441,6 +441,15 @@
     align-items: center;
     gap: 6px;
   }
+  .result-bar-bottom {
+    margin-top: 12px;
+    margin-bottom: 4px;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
 
   /* Table */
   .table-wrap {
@@ -846,9 +855,7 @@
               <option value="200">200</option>
             </select> 条
           </label>
-          <button class="btn" id="btnPrevPage">上一页</button>
-          <span id="pageInfo" style="font-size:12.5px;min-width:74px;text-align:center">1 / 1</span>
-          <button class="btn" id="btnNextPage">下一页</button>
+
         </div>
       </div>
 
@@ -874,6 +881,16 @@
           没有符合条件的课程，请调整左侧分类或上方筛选条件。
         </div>
       </section>
+
+      <div class="result-bar result-bar-bottom" id="bottomPaginationBar">
+        <div id="bottomPageRange" style="font-size:12.5px;color:var(--muted)"></div>
+        <div class="pagination">
+          <button class="btn" id="btnPrevPageBottom">上一页</button>
+          <span id="pageInfoBottom" style="font-size:12.5px;min-width:74px;text-align:center">1 / 1</span>
+          <button class="btn" id="btnNextPageBottom">下一页</button>
+          <button class="btn" id="btnBackToTop" title="回到顶部">↑ 顶部</button>
+        </div>
+      </div>
     </div>
 
     <!-- VIEW 2: MY SCHEDULE -->
@@ -1655,9 +1672,16 @@ function renderBrowseTable() {
     `共筛选出 <strong>${total}</strong> 个教学班（去重 <strong>${uniqCodes}</strong> 门课程）${hiddenHint}`;
   const inlineMgrBtn = document.getElementById("inlineManageHiddenBtn");
   if (inlineMgrBtn) inlineMgrBtn.addEventListener("click", openHiddenManagerModal);
-  document.getElementById("pageInfo").textContent = `${state.page} / ${totalPages}`;
-  document.getElementById("btnPrevPage").disabled = state.page <= 1;
-  document.getElementById("btnNextPage").disabled = state.page >= totalPages;
+  const bottomBar = document.getElementById("bottomPaginationBar");
+  if (bottomBar) {
+    bottomBar.style.display = total === 0 ? "none" : "flex";
+    const rangeStart = total === 0 ? 0 : startIdx + 1;
+    const rangeEnd = Math.min(startIdx + state.pageSize, total);
+    document.getElementById("bottomPageRange").textContent = `当前显示第 ${rangeStart}–${rangeEnd} 条，共 ${total} 条`;
+    document.getElementById("pageInfoBottom").textContent = `${state.page} / ${totalPages}`;
+    document.getElementById("btnPrevPageBottom").disabled = state.page <= 1;
+    document.getElementById("btnNextPageBottom").disabled = state.page >= totalPages;
+  }
 
   const tbody = document.getElementById("courseTbody");
   const emptyEl = document.getElementById("emptyBrowse");
@@ -2098,11 +2122,14 @@ document.getElementById("pageSizeSel").addEventListener("change", e => {
   state.page = 1;
   renderBrowseTable();
 });
-document.getElementById("btnPrevPage").addEventListener("click", () => {
+document.getElementById("btnPrevPageBottom").addEventListener("click", () => {
   if (state.page > 1) { state.page--; renderBrowseTable(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 });
-document.getElementById("btnNextPage").addEventListener("click", () => {
+document.getElementById("btnNextPageBottom").addEventListener("click", () => {
   state.page++; renderBrowseTable(); window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("btnBackToTop").addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 document.querySelectorAll("th[data-sort]").forEach(th => {
